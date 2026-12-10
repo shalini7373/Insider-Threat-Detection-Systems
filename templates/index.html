@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insider Threat Detection System</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f3f6fb;
+            color: #243047;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        header p {
+            margin: 0;
+            color: #dbeafe;
+        }
+
+        .alert {
+            background: #fee2e2;
+            border-left: 5px solid #dc2626;
+            color: #991b1b;
+            padding: 17px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0000000c;
+        }
+
+        .card h3 {
+            margin: 0 0 12px;
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .high-number {
+            color: #dc2626;
+        }
+
+        .medium-number {
+            color: #d97706;
+        }
+
+        .low-number {
+            color: #16a34a;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #0000000c;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            color: #172554;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .button:hover {
+            opacity: 0.85;
+        }
+
+        .report-button {
+            background: #15803d;
+        }
+
+        .high-button {
+            background: #b91c1c;
+        }
+
+        input, select, textarea {
+            padding: 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            width: 100%;
+            margin: 5px 0 10px;
+        }
+
+        textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .search-form input,
+        .search-form select {
+            width: auto;
+            min-width: 160px;
+            margin: 0;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .risk {
+            font-weight: bold;
+        }
+
+        .risk-high {
+            color: #dc2626;
+        }
+
+        .risk-medium {
+            color: #d97706;
+        }
+
+        .risk-low {
+            color: #16a34a;
+        }
+
+        .status-form {
+            min-width: 180px;
+        }
+
+        .notification {
+            border: 1px solid #fecaca;
+            border-left: 5px solid #dc2626;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #fffafa;
+        }
+
+        .notification h3 {
+            margin-top: 0;
+            color: #991b1b;
+        }
+
+        .chart-container {
+            max-width: 430px;
+            margin: auto;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            header {
+                padding: 18px;
+            }
+
+            .section {
+                padding: 14px;
+            }
+
+            .search-form {
+                display: block;
+            }
+
+            .search-form input,
+            .search-form select {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Insider Threat Detection System</h1>
+        <p>Security Monitoring and Incident Management Dashboard</p>
+    </header>
+
+
+    <!-- SECURITY ALERT -->
+    {% if high > 0 %}
+    <div class="alert">
+        <h3>⚠ SECURITY ALERT!</h3>
+        <strong>{{ high }} high-risk activities detected.</strong>
+        <p>Suspicious activities require investigation and review.</p>
+    </div>
+    {% endif %}
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Activities</h3>
+            <div class="number">{{ total }}</div>
+        </div>
+
+        <div class="card">
+            <h3>High Risk</h3>
+            <div class="number high-number">{{ high }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Medium Risk</h3>
+            <div class="number medium-number">{{ medium }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Low Risk</h3>
+            <div class="number low-number">{{ low }}</div>
+        </div>
+
+    </div>
+
+
+    <!-- DOWNLOAD REPORTS -->
+    <div class="section">
+
+        <h2>Security Reports</h2>
+
+        <div class="actions">
+
+            <a href="{{ url_for('download_report') }}" class="button">
+                Download Complete CSV
+            </a>
+
+            <a href="{{ url_for('download_high_risk') }}"
+               class="button high-button">
+                Download High-Risk CSV
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- HIGH-RISK NOTIFICATIONS -->
+    <div class="section">
+
+        <h2>🔔 Suspicious Activity Notifications</h2>
+
+        {% set high_records = records | selectattr("status", "equalto", "High Risk") | list %}
+
+        {% if high_records %}
+
+            <p>{{ high_records|length }} high-risk notification(s) in the current results.</p>
+
+            {% for record in high_records %}
+
+            <div class="notification">
+
+                <h3>⚠ High-Risk Activity Detected</h3>
+
+                <p><strong>Incident:</strong> {{ record.incident_id }}</p>
+                <p><strong>Employee:</strong> {{ record.username }}</p>
+                <p><strong>Timestamp:</strong> {{ record.timestamp }}</p>
+                <p><strong>Risk Score:</strong> {{ record.risk_score }}/100</p>
+                <p><strong>Reason:</strong> {{ record.reason }}</p>
+                <p><strong>Incident Status:</strong> {{ record.incident_status }}</p>
+
+                <a href="{{ url_for('incident_report', incident_id=record.incident_id) }}"
+                   class="button report-button">
+                    Download Incident PDF
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No high-risk activities in the current results.</p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- RISK CHART -->
+    <div class="section">
+
+        <h2>Risk Distribution</h2>
+
+        <div class="chart-container">
+            <canvas id="riskChart"></canvas>
+        </div>
+
+    </div>
+
+
+    <!-- EMPLOYEE SUMMARY -->
+    <div class="section">
+
+        <h2>Employee-wise Summary</h2>
+
+        <p>
+            Download one consolidated PDF containing all activities
+            and incident details for an employee.
+        </p>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Total Events</th>
+                        <th>High Risk</th>
+                        <th>Medium Risk</th>
+                        <th>Total Files Accessed</th>
+                        <th>Failed Logins</th>
+                        <th>Maximum Risk Score</th>
+                        <th>Review Status</th>
+                        <th>Complete Report</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for employee in employee_summary %}
+
+                    <tr>
+
+                        <td>{{ employee.username }}</td>
+                        <td>{{ employee.total_events }}</td>
+                        <td>{{ employee.high_risk_events }}</td>
+                        <td>{{ employee.medium_risk_events }}</td>
+                        <td>{{ employee.total_files_accessed }}</td>
+                        <td>{{ employee.total_failed_logins }}</td>
+                        <td>{{ employee.max_risk_score }}</td>
+                        <td>{{ employee.review_status }}</td>
+
+                        <td>
+                            <a
+                                href="{{ url_for(
+                                    'employee_report',
+                                    employee_name=employee.username
+                                ) }}"
+                                class="button report-button"
+                            >
+                                Download PDF
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="9">No employee records found.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+    <div class="section">
+
+        <h2>Employee Activity and Incident Management</h2>
+
+        <form method="GET" action="/" class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search employee name"
+                value="{{ search_query }}"
+            >
+
+            <select name="risk">
+
+                <option value="All"
+                    {% if risk_filter == "All" %}selected{% endif %}>
+                    All Risk Levels
+                </option>
+
+                <option value="High Risk"
+                    {% if risk_filter == "High Risk" %}selected{% endif %}>
+                    High Risk
+                </option>
+
+                <option value="Medium Risk"
+                    {% if risk_filter == "Medium Risk" %}selected{% endif %}>
+                    Medium Risk
+                </option>
+
+                <option value="Low Risk"
+                    {% if risk_filter == "Low Risk" %}selected{% endif %}>
+                    Low Risk
+                </option>
+
+            </select>
+
+            <button type="submit" class="button">
+                Apply Filter
+            </button>
+
+            <a href="/" class="button">
+                Reset
+            </a>
+
+        </form>
+
+
+        <!-- ACTIVITY TABLE -->
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Incident ID</th>
+                        <th>Employee</th>
+                        <th>Timestamp</th>
+                        <th>Event</th>
+                        <th>Files Accessed</th>
+                        <th>Failed Logins</th>
+                        <th>Risk Score</th>
+                        <th>Risk Level</th>
+                        <th>Detection Reason</th>
+                        <th>Mitigation Steps</th>
+                        <th>Incident Management</th>
+                        <th>PDF Report</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+
+                        <td>{{ record.incident_id }}</td>
+                        <td>{{ record.username }}</td>
+                        <td>{{ record.timestamp }}</td>
+                        <td>{{ record.event }}</td>
+                        <td>{{ record.files_accessed }}</td>
+                        <td>{{ record.failed_logins }}</td>
+                        <td>{{ record.risk_score }}/100</td>
+
+                        <td class="risk
+                            {% if record.status == 'High Risk' %}
+                                risk-high
+                            {% elif record.status == 'Medium Risk' %}
+                                risk-medium
+                            {% else %}
+                                risk-low
+                            {% endif %}
+                        ">
+                            {{ record.status }}
+                        </td>
+
+                        <td>{{ record.reason }}</td>
+
+                        <td>
+                            {% for step in record.mitigation_steps.split('\n') %}
+                                {{ step }}<br>
+                            {% endfor %}
+                        </td>
+
+                        <td>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('update_incident_status') }}"
+                                class="status-form"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="incident_id"
+                                    value="{{ record.incident_id }}"
+                                >
+
+                                <label>Incident Status</label>
+
+                                <select name="incident_status">
+
+                                    <option value="Pending"
+                                        {% if record.incident_status == 'Pending' %}selected{% endif %}>
+                                        Pending
+                                    </option>
+
+                                    <option value="Under Investigation"
+                                        {% if record.incident_status == 'Under Investigation' %}selected{% endif %}>
+                                        Under Investigation
+                                    </option>
+
+                                    <option value="Resolved"
+                                        {% if record.incident_status == 'Resolved' %}selected{% endif %}>
+                                        Resolved
+                                    </option>
+
+                                </select>
+
+                                <label>Admin Investigation Notes</label>
+
+                                <textarea
+                                    name="admin_note"
+                                    placeholder="Enter investigation notes"
+                                >{{ record.admin_note }}</textarea>
+
+                                <button type="submit" class="button">
+                                    Update
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ url_for(
+                                    'incident_report',
+                                    incident_id=record.incident_id
+                                ) }}"
+                                class="button report-button"
+                            >
+                                Download PDF
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="12">No activities found.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <footer>
+        Insider Threat Detection System |
+        Rule-based security monitoring for educational demonstration.
+        Alerts should be verified before action is taken.
+    </footer>
+
+</div>
+
+
+<!-- CHART -->
+<script>
+
+    const ctx = document.getElementById("riskChart");
+
+    new Chart(ctx, {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: [
+                "High Risk",
+                "Medium Risk",
+                "Low Risk"
+            ],
+
+            datasets: [{
+
+                data: [
+                    {{ high }},
+                    {{ medium }},
+                    {{ low }}
+                ],
+
+                backgroundColor: [
+                    "#dc2626",
+                    "#f59e0b",
+                    "#16a34a"
+                ]
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
